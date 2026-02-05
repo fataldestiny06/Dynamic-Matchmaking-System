@@ -15,12 +15,12 @@ export class Simulator {
     start() {
         if (this.isRunning) return;
         this.isRunning = true;
-        this.intervalId = setInterval(() => this.tick(), 600); // 5 ticks per second
+        this.loop();
     }
 
     stop() {
         this.isRunning = false;
-        if (this.intervalId) clearInterval(this.intervalId);
+        if (this.timeoutId) clearTimeout(this.timeoutId);
     }
 
     reset() {
@@ -32,24 +32,48 @@ export class Simulator {
         this.emitUpdate();
     }
 
-    tick() {
+    async loop() {
+        if (!this.isRunning) return;
+
         this.currentTime++;
 
-        // Randomly generate bots (0 to 2 per tick to keep it manageable visually)
+        // Phase 1: Players Join
+        // Randomly generate bots (0 to 2 per tick)
         const count = Math.floor(Math.random() * 3);
+        let playersAdded = false;
+
         for (let i = 0; i < count; i++) {
             const mmr = 800 + Math.floor(Math.random() * 800);
             const player = this.matchmaker.addPlayer(this.nextId++, mmr, this.currentTime);
             this.log(`[JOIN] P${player.id} (${player.mmr} MMR)`);
+            playersAdded = true;
         }
 
-        // Run matchmaking
+        if (playersAdded) {
+            this.emitUpdate();
+            // Wait to show "Entering" animation
+            await new Promise(r => this.timeoutId = setTimeout(r, 600));
+            if (!this.isRunning) return;
+        }
+
+        // Phase 2: Matchmaking
         const match = this.matchmaker.tick(this.currentTime);
         if (match) {
             this.log(`[MATCH] P${match.player1.id} vs P${match.player2.id} (Gap: ${match.gap})`);
+            this.emitUpdate();
+            // Wait to show "Match" animation
+            await new Promise(r => this.timeoutId = setTimeout(r, 600));
         }
 
-        this.emitUpdate();
+        // Validate state before next tick/waiting
+        if (!this.isRunning) return;
+
+        // If nothing happened, still wait a bit to avoid infinite tight loop speed
+        if (!playersAdded && !match) {
+            await new Promise(r => this.timeoutId = setTimeout(r, 100));
+        }
+
+        this.loop();
     }
 
     log(message) {

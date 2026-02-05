@@ -114,7 +114,7 @@ export default function Dashboard({ onBack }) {
                     <div className="flex-1 overflow-auto flex justify-center items-center pt-10">
                         <div className="min-w-fit px-8">
                             <AnimatePresence>
-                                {data.treeRoot && <TreeNode node={data.treeRoot} />}
+                                {data.treeRoot && <TreeNode key={data.treeRoot.player.id} node={data.treeRoot} />}
                             </AnimatePresence>
                             {!data.treeRoot && (
                                 <div className="flex flex-col items-center justify-center h-64 text-white/20">
@@ -181,9 +181,9 @@ function TreeNode({ node }) {
                 {/* Horizontal Connector - Tricky to do perfectly responsive without SVG, but visual approximation works for balanced-ish trees */}
                 {/* Better approach: Pass explicit coordinates, but for simple recursion this stack works 'okay' */}
 
-                {node.left ? <TreeNode node={node.left} /> : <div className="w-12" />} {/* Placeholder for balance visual */}
+                {node.left ? <TreeNode key={node.left.player.id} node={node.left} /> : <div className="w-12" />} {/* Placeholder for balance visual */}
                 <div className="w-4" /> {/* Spacer */}
-                {node.right ? <TreeNode node={node.right} /> : <div className="w-12" />}
+                {node.right ? <TreeNode key={node.right.player.id} node={node.right} /> : <div className="w-12" />}
             </div>
         </div>
     )
