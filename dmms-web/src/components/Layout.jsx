@@ -19,9 +19,9 @@ export default function Layout({ children }) {
                         </div>
                         <div>
                             <h1 className="text-2xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white to-white/70">
-                                DMMS
+                                Dynamic Match Making System
                             </h1>
-                            <p className="text-xs text-white/40 font-mono tracking-wider uppercase">Distributed Matchmaking System</p>
+                            <p className="text-xs text-white/40 font-mono tracking-wider uppercase">Dynamic Match Making System</p>
                         </div>
                     </div>
 
